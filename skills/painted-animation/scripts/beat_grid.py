@@ -8,6 +8,8 @@ pick a clip start on a bar line and put PROJECT.offset on the grid.
 import re, subprocess, sys
 import numpy as np
 
+sys.stdout.reconfigure(errors='replace')  # a lyric that the output encoding cannot write must not stop the report
+
 args = dict(a.lstrip('-').split('=', 1) if '=' in a else (a, True) for a in sys.argv[2:])
 src, t0, t1 = sys.argv[1], float(args.get('from', 0)), float(args.get('to', 0)) or None
 sr, hop, win = 22050, 128, 2048
@@ -38,7 +40,7 @@ first = t0 + phase
 print(f'bpm {bpm:.2f}  (half-time {bpm / 2:.3f})   beat {B:.4f} s   a beat at {first:.3f} s')
 
 if 'lrc' in args:
-    for line in open(args['lrc'], encoding='utf-8'):
+    for line in open(args['lrc'], encoding='utf-8-sig'):  # -sig: some editors start the file with a byte order mark
         m = re.match(r'\[(\d+):(\d+(?:\.\d+)?)\](.*)', line.strip())
         if not m: continue
         t = int(m[1]) * 60 + float(m[2])
